@@ -1,13 +1,13 @@
 # python-utils-50
 
-A curated collection of high-performance utility functions and helper classes designed to streamline repetitive Python development tasks. This library focuses on clean, dependency-free code to improve maintainability across various projects.
+`python-utils-50` is a curated collection of high-performance Python utility functions designed to streamline repetitive coding tasks. This library focuses on efficiency and readability, providing ready-to-use snippets for data processing, file handling, and system automation.
 
 ## Features
 
-*   **FileSystem Streamline:** Simplify recursive directory traversal and complex path manipulations with intuitive one-line wrappers.
-*   **Data Transformation:** Efficiently convert nested dictionaries to dot-notation objects and handle complex JSON serialization edge cases.
-*   **Time Utilities:** Robust wrappers for timestamp conversion, timezone-aware interval calculations, and execution benchmarking decorators.
-*   **Validation Helpers:** Lightweight schema checking and email/URL format sanitizers to minimize boilerplate input validation.
+*   **Robust File Operations:** Advanced wrappers for bulk file renaming, path validation, and recursive directory synchronization.
+*   **Performance Decorators:** Built-in tools for function execution timing and multi-level caching to optimize heavy computation.
+*   **Data Transformation:** Efficient helpers for flattening nested JSON structures and converting complex objects into standard formats.
+*   **System Diagnostics:** Utilities for retrieving hardware metadata, network connectivity status, and cross-platform environmental variables.
 
 ## Installation
 
@@ -17,34 +17,33 @@ Install the package via pip:
 pip install python-utils-50
 ```
 
-For development mode and access to the testing suite:
+For development mode, clone the repository and run:
 
 ```bash
 git clone https://github.com/Developer/python-utils-50.git
 cd python-utils-50
-pip install -r requirements.txt
+pip install -e .
 ```
 
-## Usage
+## Basic Usage
 
-Here is a quick example of how to use the execution timer decorator to profile your functions:
+Import the required modules to leverage the utility set:
 
 ```python
-from pyutils.time import timer
+from pyutils50.file_ops import bulk_rename
+from pyutils50.decorators import timer
 
 @timer
-def process_data(items):
-    # Simulate an intensive task
-    return [i**2 for i in range(items)]
+def process_data():
+    # Example: Rename all .txt files to .log in a directory
+    bulk_rename("./logs", old_ext=".txt", new_ext=".log")
 
-# The execution time will be automatically logged to console
-process_data(100000)
+if __name__ == "__main__":
+    process_data()
 ```
-
-For advanced usage, refer to the [documentation](https://github.com/Developer/python-utils-50/wiki) for full module specifications.
 
 ## License
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 Distributed under the MIT License. See `LICENSE` for more information.
