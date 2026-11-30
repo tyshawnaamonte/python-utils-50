@@ -1,51 +1,24 @@
-"""Task and execution handler utilities for robust operations."""
+from typing import Any, Callable, Dict, Optional, Union
 
-import time
-from typing import Any, Callable, Dict, Optional, TypeVar
+class DataHandler:
+    """Handles transformation of dictionary data with callback support."""
 
-T = TypeVar("T")
+    def __init__(self, default_strategy: Optional[Callable[[Any], Any]] = None) -> None:
+        self.strategy = default_strategy or (lambda x: x)
 
+    def process_item(self, data: Dict[str, Any], key: str) -> Any:
+        """Extracts and processes a value from the provided dictionary."""
+        value = data.get(key)
+        return self.strategy(value) if value is not None else None
 
-class TaskHandler:
-    """Handles execution of callables with retry logic and fallback mechanisms."""
+    def batch_process(self, items: list[Dict[str, Any]], key: str) -> list[Any]:
+        """Executes strategy over a collection of dictionary items."""
+        return [self.process_item(item, key) for item in items]
 
-    def __init__(self, max_retries: int = 3, delay: float = 1.0) -> None:
-        """Initialize the handler with default retry configuration."""
-        self.max_retries = max_retries
-        self.delay = delay
-        self._execution_stats: Dict[str, int] = {"success": 0, "failed": 0}
+    def update_strategy(self, new_strategy: Callable[[Any], Any]) -> None:
+        """Updates the internal transformation logic."""
+        self.strategy = new_strategy
 
-    def execute(
-        self,
-        func: Callable[..., T],
-        *args: Any,
-        fallback: Optional[T] = None,
-        **kwargs: Any,
-    ) -> Optional[T]:
-        """Execute a callable with retry handling and optional fallback value.
-
-        Args:
-            func: The function to execute.
-            *args: Positional arguments for the function.
-            fallback: Default value returned if all retries fail.
-            **kwargs: Keyword arguments for the function.
-
-        Returns:
-            The function result if successful, otherwise the fallback value.
-        """
-        for attempt in range(1, self.max_retries + 1):
-            try:
-                result = func(*args, **kwargs)
-                self._execution_stats["success"] += 1
-                return result
-            except Exception:
-                if attempt < self.max_retries:
-                    time.sleep(self.delay)
-                else:
-                    self._execution_stats["failed"] += 1
-
-        return fallback
-
-    def get_stats(self) -> Dict[str, int]:
-        """Retrieve execution statistics for the handler instance."""
-        return self._execution_stats.copy()
+def create_handler(strategy: Optional[Callable[[Any], Any]] = None) -> DataHandler:
+    """Factory function for creating a configured DataHandler instance."""
+    return DataHandler(default_strategy=strategy)
