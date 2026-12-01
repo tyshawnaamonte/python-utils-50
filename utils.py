@@ -1,56 +1,31 @@
+import time
 import functools
 import logging
-import random
-import time
-from typing import Any, Callable, Tuple, Type, Union
+from typing import Callable, Any, Type, Tuple
 
 logger = logging.getLogger(__name__)
 
-
-def retry_network_op(
-    max_retries: int = 3,
-    backoff_factor: float = 1.0,
-    exceptions: Union[Type[BaseException], Tuple[Type[BaseException], ...]] = (
-        TimeoutError,
-        ConnectionError,
-        OSError,
-    ),
-    jitter: bool = True,
-) -> Callable:
-    """Decorator to retry network operations with exponential backoff and jitter."""
-
-    def decorator(func: Callable) -> Callable:
+def retry_network_op(retries: int = 3, delay: float = 1.0, 
+                     exceptions: Tuple[Type[Exception], ...] = (Exception,)):
+    """
+    Decorator to retry network operations with exponential backoff.
+    """
+    def decorator(func: Callable):
         @functools.wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            retries = 0
-            while True:
+        def wrapper(*args, **kwargs) -> Any:
+            last_exception = None
+            current_delay = delay
+            
+            for attempt in range(retries):
                 try:
                     return func(*args, **kwargs)
-                except exceptions as exc:
-                    retries += 1
-                    if retries > max_retries:
-                        logger.error(
-                            "Operation %s failed after %d retries: %s",
-                            func.__name__,
-                            max_retries,
-                            exc,
-                        )
-                        raise exc
-
-                    sleep_time = backoff_factor * (2 ** (retries - 1))
-                    if jitter:
-                        sleep_time += random.uniform(0, 0.1 * sleep_time)
-
-                    logger.warning(
-                        "Attempt %d/%d failed for %s: %s. Retrying in %.2fs...",
-                        retries,
-                        max_retries,
-                        func.__name__,
-                        exc,
-                        sleep_time,
-                    )
-                    time.sleep(sleep_time)
-
+                except exceptions as e:
+                    last_exception = e
+                    logger.warning(f"Attempt {attempt + 1} failed: {e}. Retrying in {current_delay}s...")
+                    time.sleep(current_delay)
+                    current_delay *= 2
+            
+            logger.error(f"All {retries} retries exhausted.")
+            raise last_exception
         return wrapper
-
     return decorator
