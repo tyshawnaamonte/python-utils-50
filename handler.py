@@ -1,24 +1,36 @@
-from typing import Any, Callable, Dict, Optional, Union
+import functools
+import time
+from typing import Callable, Any, Dict
+
+# Cache to store results of expensive computations
+_result_cache: Dict[tuple, Any] = {}
+
+def memoize_performance(func: Callable) -> Callable:
+    """Decorator for caching return values of handlers."""
+    @functools.wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        key = (func.__name__, args, frozenset(kwargs.items()))
+        if key not in _result_cache:
+            _result_cache[key] = func(*args, **kwargs)
+        return _result_cache[key]
+    return wrapper
 
 class DataHandler:
-    """Handles transformation of dictionary data with callback support."""
+    """Efficient data processing handler with local caching."""
+    def __init__(self, capacity: int = 1000):
+        self.capacity = capacity
 
-    def __init__(self, default_strategy: Optional[Callable[[Any], Any]] = None) -> None:
-        self.strategy = default_strategy or (lambda x: x)
+    @memoize_performance
+    def process_heavy_payload(self, data: str) -> str:
+        """Simulated intensive data transformation logic."""
+        # Simulate latency of complex processing
+        time.sleep(0.1)
+        return data.strip().upper()
 
-    def process_item(self, data: Dict[str, Any], key: str) -> Any:
-        """Extracts and processes a value from the provided dictionary."""
-        value = data.get(key)
-        return self.strategy(value) if value is not None else None
+    def clear_cache(self) -> None:
+        """Resets the handler processing cache."""
+        _result_cache.clear()
 
-    def batch_process(self, items: list[Dict[str, Any]], key: str) -> list[Any]:
-        """Executes strategy over a collection of dictionary items."""
-        return [self.process_item(item, key) for item in items]
-
-    def update_strategy(self, new_strategy: Callable[[Any], Any]) -> None:
-        """Updates the internal transformation logic."""
-        self.strategy = new_strategy
-
-def create_handler(strategy: Optional[Callable[[Any], Any]] = None) -> DataHandler:
-    """Factory function for creating a configured DataHandler instance."""
-    return DataHandler(default_strategy=strategy)
+def get_optimized_handler() -> DataHandler:
+    """Factory for retrieving initialized handler instance."""
+    return DataHandler()
