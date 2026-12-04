@@ -1,29 +1,27 @@
 class UtilsError(Exception):
-    """Base exception for python-utils-50 library."""
+    """Base exception for all python-utils-50 errors."""
 
 class ConfigurationError(UtilsError):
-    """Raised when configuration requirements are not met."""
+    """Raised when configuration validation fails."""
 
 class ValidationError(UtilsError):
-    """Raised when data validation fails."""
+    """Raised when input data validation fails."""
 
-class OperationTimeout(UtilsError):
-    """Raised when an operation exceeds time limits."""
+class ProcessingError(UtilsError):
+    """Raised during unexpected failures in processing."""
 
-def raise_if_none(value, message="Value cannot be None"):
-    """Validate that a value is not None, raising ValidationError if it is."""
+def handle_error(err: Exception, context: str = "") -> None:
+    """Standardizes exception logging across the library."""
+    error_type = type(err).__name__
+    message = str(err)
+    print(f"[{error_type}] {context}: {message}")
+
+def raise_if_none(value, name: str):
+    """Helper to enforce non-null values."""
     if value is None:
-        raise ValidationError(message)
-    return value
+        raise ValidationError(f"{name} cannot be None")
 
-def ensure_type(value, expected_type, name="Value"):
-    """Check type of variable and raise ValidationError if incorrect."""
+def assert_type(value, expected_type: type, name: str):
+    """Ensures type integrity for library arguments."""
     if not isinstance(value, expected_type):
         raise ValidationError(f"{name} must be of type {expected_type.__name__}")
-    return value
-
-def handle_exception(e):
-    """Standardize error reporting for internal operations."""
-    if not isinstance(e, UtilsError):
-        return UtilsError(f"Internal system error: {str(e)}")
-    return e
